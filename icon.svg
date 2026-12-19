@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-labelledby="intent-calibration-title intent-calibration-desc">
+  <title id="intent-calibration-title">Intent calibration</title>
+  <desc id="intent-calibration-desc">Two speech bubbles: an outlined bubble for your original message and a filled bubble with a check mark for the confirmed understanding.</desc>
+  <defs>
+    <linearGradient id="intent-calibration-front" x1="7" y1="12" x2="21" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5C6FEB"/>
+      <stop offset="1" stop-color="#4353C9"/>
+    </linearGradient>
+    <mask id="intent-calibration-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+      <rect width="36" height="36" fill="#ffffff"/>
+      <rect x="2.1" y="10.1" width="23.3" height="18.3" rx="6.9" fill="#000000"/>
+    </mask>
+  </defs>
+  <g mask="url(#intent-calibration-cut)" fill="none" stroke="#21A79A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="12" y="3.6" width="20.4" height="13.4" rx="5.2"/>
+    <path d="M26.4 16.4 L29.6 16.4 L29.2 22.6 Z" fill="#21A79A" stroke-width="1.4"/>
+  </g>
+  <rect x="3.5" y="11.5" width="20.5" height="15.5" rx="5.5" fill="url(#intent-calibration-front)"/>
+  <path d="M7.7 25.5 L6.2 32.2 L14 26.3 Z" fill="url(#intent-calibration-front)"/>
+  <path d="M8.9 18.9 L12.4 22.5 L18.5 15.5" fill="none" stroke="#ffffff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
