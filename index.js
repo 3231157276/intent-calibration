@@ -5,7 +5,8 @@
  * interpreter call to restate the user's meaning and surface possible
  * misreadings. When anything is ambiguous it asks option-based questions
  * through DSH's existing userQuestions card and waits for the answers (the
- * default range is 3–5 items; compact mode uses its lower bound). The
+ * minimum defaults to 3 items and the maximum is unlimited by default; compact
+ * mode uses the lower bound). The
  * confirmed understanding or the collected answers are then appended to the
  * step as one durable `user/message` context record; the main model starts
  * only after all of that has finished.
@@ -48,8 +49,8 @@ export const Config = z.object({
     .description('Chat mode: when the interpreter judges the message to be ordinary chat rather than a file/project task, skip the whole question card and add no calibration record.'),
   minQuestions: z.number().step(1).min(1).max(5).default(DEFAULTS.minQuestions).volatile()
     .description('Minimum number of card items, including the understanding-check item (1-5).'),
-  maxQuestions: z.number().step(1).min(1).max(5).default(DEFAULTS.maxQuestions).volatile()
-    .description('Maximum number of card items, including the understanding-check item (1-5, at least minQuestions).'),
+  maxQuestions: z.number().step(1).min(0).default(DEFAULTS.maxQuestions).volatile()
+    .description('Maximum number of card items, including the understanding-check item. 0 = no upper limit (default); any positive integer is allowed (when finite, at least minQuestions).'),
   summaryStyle: z.union(STYLE_VALUES).default(DEFAULTS.summaryStyle).volatile()
     .description('Restatement style: structured-with-misreadings, structured, rewrite-with-uncertainties, or rewrite.'),
   showUnderstandingWhenClear: z.boolean().default(DEFAULTS.showUnderstandingWhenClear).volatile()

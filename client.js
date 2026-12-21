@@ -2,7 +2,7 @@
  * 意图校准 · Intent calibration — browser half (settings page).
  *
  * Registers the row's configuration page into the Plugins page's keyed
- * `plugins.row.config` slot (`<package>#<row id>` = `@local/intent-calibration#intent-calibration`)
+ * `plugins.row.config` slot (`<package>#<row id>` = `intent-calibration#intent-calibration`)
  * while the Host serves the `intent-calibration` settings namespace.
  *
  * Constraints kept on purpose:
@@ -12,7 +12,7 @@
  *  - all visible copy comes from this module's `intentCalibration` locale namespace (zh + en).
  */
 window.__ModuleLoader__.load({
-  id: '@local/intent-calibration',
+  id: 'intent-calibration',
   factory(require) {
     const React = require('react')
     const h = React.createElement
@@ -23,10 +23,10 @@ window.__ModuleLoader__.load({
     /** Loader entry id and settings namespace of the Host plugin row. */
     const ENTRY_ID = 'intent-calibration'
     /** Keyed slot cell: `<package name>#<row id>`. */
-    const SLOT_KEY = '@local/intent-calibration#intent-calibration'
+    const SLOT_KEY = 'intent-calibration#intent-calibration'
 
     const MIN_LIMIT = 1
-    const MAX_LIMIT = 5
+    const MIN_LIMIT_MAX = 5
     const LANGUAGES = ['auto', 'zh-CN', 'en']
     const SUMMARY_STYLES = ['structured-with-misreadings', 'structured', 'rewrite-with-uncertainties', 'rewrite']
 
@@ -39,7 +39,7 @@ window.__ModuleLoader__.load({
       showUnderstandingWhenClear: true,
       language: 'auto',
       minQuestions: 3,
-      maxQuestions: 5,
+      maxQuestions: 0,
       summaryStyle: 'structured-with-misreadings',
     }
 
@@ -80,7 +80,7 @@ window.__ModuleLoader__.load({
       autoSkipLabel: '清晰时自动跳过提问',
       autoSkipHint: '解释器判断目标、产出与关键约束都无歧义时，不显示提问卡片、不等待，直接继续。关闭后，除“聊天模式”判定的普通聊天外，每轮都会先向你确认。',
       compactLabel: '精简模式',
-      compactHint: '默认开启。开启时：卡片总题数取「最少题数」（默认 3 题 = 1 个理解确认 + 2 个澄清题），复述、选项与说明也更短；关闭时：题数在「最少–最多题数」范围内由解释器决定。',
+      compactHint: '默认开启。开启时：卡片总题数取「最少题数」（默认 3 题 = 1 个理解确认 + 2 个澄清题），复述、选项与说明也更短；关闭时：题数在「最少–最多题数」范围内由解释器决定（最多题数留空 = 无上限）。',
       chatModeLabel: '聊天模式',
       chatModeHint: '默认关闭。开启后：当解释器判断只是普通聊天、不涉及生成、修改、运行或检查文件/项目等具体任务时，整张卡片（理解确认与澄清题）都不弹，也不追加校准记录；文件/项目类请求仍照常校准。由解释器模型判断，不靠关键词。',
       showUnderstandingLabel: '清晰跳过时仍记录「我的理解」',
@@ -93,7 +93,8 @@ window.__ModuleLoader__.load({
       minQuestionsLabel: '最少题数',
       minQuestionsHint: '卡片总题数下限，含第 1 题理解确认；可填 1–5。精简模式开启时，卡片题数等于这个值。',
       maxQuestionsLabel: '最多题数',
-      maxQuestionsHint: '卡片总题数上限，含第 1 题理解确认；须不小于最少题数，可填 1–5。精简模式关闭时，才用于让题数上浮。',
+      maxQuestionsPlaceholder: '无上限',
+      maxQuestionsHint: '卡片总题数上限，含第 1 题理解确认。留空 = 无上限；填写时须为不小于最少题数的正整数（不再限制为 5）。精简模式关闭时，才用于让题数上浮。',
       summaryStyleLabel: '复述风格',
       summaryStyleHint: '解释器如何组织「我理解到的意思」。',
       styleStructuredWithMisreadings: '结构化 + 可能偏差点',
@@ -106,6 +107,7 @@ window.__ModuleLoader__.load({
       styleRewriteHint: '只用一段自然语言改写你的意思，不另列偏差点或不确定点。',
       invalidInteger: '请输入 1 到 5 之间的整数。',
       invalidOrder: '最多题数不能小于最少题数。',
+      invalidMaxQuestions: '请输入不小于最少题数的正整数，或留空表示无上限。',
       loading: '正在读取设置…',
       unavailable: '该插件的设置当前不可用。',
       readOnly: '当前部署的设置为只读，无法在此修改。',
@@ -127,7 +129,7 @@ window.__ModuleLoader__.load({
       autoSkipLabel: 'Skip questions when the request is clear',
       autoSkipHint: 'When the interpreter finds the goal, deliverable, and key constraints unambiguous, no question card appears and the model continues without waiting. When off, every turn asks you to confirm first — except ordinary chat skipped by Chat mode.',
       compactLabel: 'Compact mode',
-      compactHint: 'On by default. Uses the lower bound of the question range as the total card size (default 3: one understanding check + two clarifications) and keeps the restatement, options, and explanations shorter. When off, the interpreter picks within the full minimum–maximum range.',
+      compactHint: 'On by default. Uses the lower bound of the question range as the total card size (default 3: one understanding check + two clarifications) and keeps the restatement, options, and explanations shorter. When off, the interpreter picks within the full minimum–maximum range (a blank maximum means no upper limit).',
       chatModeLabel: 'Chat mode',
       chatModeHint: 'Off by default. When on, if the interpreter judges the message to be ordinary chat with no request to generate, modify, run, or review files, a project, or another concrete task, the whole card is skipped (no understanding check, no clarifications) and no calibration record is added; file/project requests are still calibrated. The interpreter model decides; no keyword rules.',
       showUnderstandingLabel: 'Keep an understanding note when skipping',
@@ -140,7 +142,8 @@ window.__ModuleLoader__.load({
       minQuestionsLabel: 'Minimum questions',
       minQuestionsHint: 'Lower bound for the card’s total question count, including the first understanding check; 1–5. In compact mode the card uses exactly this many items.',
       maxQuestionsLabel: 'Maximum questions',
-      maxQuestionsHint: 'Upper bound for the card’s total question count, including the first understanding check; must be at least the minimum, up to 5. Allowed to raise the count only when compact mode is off.',
+      maxQuestionsPlaceholder: 'Unlimited',
+      maxQuestionsHint: 'Upper bound for the card’s total question count, including the first understanding check. Leave blank for no upper limit; when set, use a whole number at least the minimum (there is no 5-question cap). Only used to raise the count when compact mode is off.',
       summaryStyleLabel: 'Restatement style',
       summaryStyleHint: 'How the interpreter organizes what it understands from your message.',
       styleStructuredWithMisreadings: 'Structured + possible misreadings',
@@ -153,6 +156,7 @@ window.__ModuleLoader__.load({
       styleRewriteHint: 'Rewrites your meaning in plain prose only, with no separate misreadings or uncertainties list.',
       invalidInteger: 'Enter a whole number from 1 to 5.',
       invalidOrder: 'The maximum cannot be less than the minimum.',
+      invalidMaxQuestions: 'Enter a positive whole number (at least the minimum), or leave blank for no upper limit.',
       loading: 'Loading settings…',
       unavailable: 'This plugin’s settings are not available right now.',
       readOnly: 'This deployment stores settings read-only, so they cannot be changed here.',
@@ -451,9 +455,14 @@ window.__ModuleLoader__.load({
     // Small pure helpers.
     // -----------------------------------------------------------------------
 
-    /** @returns {boolean} whether a stored value is a whole number in the allowed range. */
-    function isLimit(value) {
-      return typeof value === 'number' && Number.isInteger(value) && value >= MIN_LIMIT && value <= MAX_LIMIT
+    /** @returns {boolean} whether a stored minimum is a whole number in 1–5. */
+    function isMinLimit(value) {
+      return typeof value === 'number' && Number.isInteger(value) && value >= MIN_LIMIT && value <= MIN_LIMIT_MAX
+    }
+
+    /** @returns {boolean} whether a stored maximum is unlimited (0) or a positive whole number. */
+    function isMaxLimit(value) {
+      return value === 0 || (typeof value === 'number' && Number.isSafeInteger(value) && value >= MIN_LIMIT)
     }
 
     /**
@@ -472,18 +481,32 @@ window.__ModuleLoader__.load({
           ? section.showUnderstandingWhenClear
           : DEFAULTS.showUnderstandingWhenClear,
         language: LANGUAGES.indexOf(section.language) >= 0 ? section.language : DEFAULTS.language,
-        minQuestions: isLimit(section.minQuestions) ? String(section.minQuestions) : String(DEFAULTS.minQuestions),
-        maxQuestions: isLimit(section.maxQuestions) ? String(section.maxQuestions) : String(DEFAULTS.maxQuestions),
+        minQuestions: isMinLimit(section.minQuestions) ? String(section.minQuestions) : String(DEFAULTS.minQuestions),
+        maxQuestions: isMaxLimit(section.maxQuestions)
+          ? (section.maxQuestions === 0 ? '' : String(section.maxQuestions))
+          : (DEFAULTS.maxQuestions === 0 ? '' : String(DEFAULTS.maxQuestions)),
         summaryStyle: SUMMARY_STYLES.indexOf(section.summaryStyle) >= 0 ? section.summaryStyle : DEFAULTS.summaryStyle,
       }
     }
 
-    /** @returns {number | null} the whole number in 1–5 a draft text names, or null when invalid. */
-    function parseLimit(text) {
+    /** @returns {number | null} the whole number in 1–5 a minimum draft names, or null when invalid. */
+    function parseMinLimit(text) {
       const trimmed = String(text === null || text === undefined ? '' : text).trim()
       if (!/^[0-9]+$/.test(trimmed)) return null
       const number = Number(trimmed)
-      return Number.isInteger(number) && number >= MIN_LIMIT && number <= MAX_LIMIT ? number : null
+      return Number.isInteger(number) && number >= MIN_LIMIT && number <= MIN_LIMIT_MAX ? number : null
+    }
+
+    /**
+     * @returns {number | null} blank means unlimited (0); otherwise a positive safe
+     * whole number (no upper cap). Invalid text returns null.
+     */
+    function parseMaxLimit(text) {
+      const trimmed = String(text === null || text === undefined ? '' : text).trim()
+      if (trimmed === '') return 0
+      if (!/^[0-9]+$/.test(trimmed)) return null
+      const number = Number(trimmed)
+      return Number.isSafeInteger(number) && number >= MIN_LIMIT ? number : null
     }
 
     /** @returns {string} a short, single-line description of a rejected write. */
@@ -560,7 +583,7 @@ window.__ModuleLoader__.load({
 
     /** One whole-number field; an invalid draft is announced through the linked inline error. */
     function NumberField(props) {
-      const { id, label, hint, value, error, disabled, onChange } = props
+      const { id, label, hint, placeholder, value, error, disabled, onChange } = props
       const hintId = `${id}-hint`
       const errorId = error === undefined ? undefined : `${id}-error`
       return h('div', { className: 'ic-field' },
@@ -571,6 +594,7 @@ window.__ModuleLoader__.load({
           type: 'text',
           inputMode: 'numeric',
           autoComplete: 'off',
+          placeholder,
           value,
           disabled,
           'aria-invalid': error === undefined ? undefined : true,
@@ -609,15 +633,16 @@ window.__ModuleLoader__.load({
       const current = toDraft(snapshot.value)
       const draft = Object.assign({}, current, staged)
 
-      // Per-field validation: both must be whole numbers in 1–5, and min <= max.
-      const minParsed = parseLimit(draft.minQuestions)
-      const maxParsed = parseLimit(draft.maxQuestions)
+      // Per-field validation: minimum is 1–5; maximum is blank (0 = no upper
+      // limit) or any positive whole number at least the minimum.
+      const minParsed = parseMinLimit(draft.minQuestions)
+      const maxParsed = parseMaxLimit(draft.maxQuestions)
       const minInvalid = minParsed === null
-      const orderInvalid = minParsed !== null && maxParsed !== null && maxParsed < minParsed
+      const orderInvalid = minParsed !== null && maxParsed !== null && maxParsed !== 0 && maxParsed < minParsed
       const maxInvalid = maxParsed === null || orderInvalid
       const invalid = minInvalid || maxInvalid
-      const currentMin = parseLimit(current.minQuestions) ?? DEFAULTS.minQuestions
-      const currentMax = parseLimit(current.maxQuestions) ?? DEFAULTS.maxQuestions
+      const currentMin = parseMinLimit(current.minQuestions) ?? DEFAULTS.minQuestions
+      const currentMax = parseMaxLimit(current.maxQuestions) ?? DEFAULTS.maxQuestions
 
       // Only fields whose effective value differs from the accepted snapshot
       // go on the wire. The two question limits are ordered so every
@@ -773,8 +798,9 @@ window.__ModuleLoader__.load({
             }),
             h(NumberField, {
               key: 'maxQuestions', id: id('max-questions'), label: t('maxQuestionsLabel'), hint: t('maxQuestionsHint'),
+              placeholder: t('maxQuestionsPlaceholder'),
               value: draft.maxQuestions,
-              error: maxInvalid ? t(orderInvalid ? 'invalidOrder' : 'invalidInteger') : undefined,
+              error: maxInvalid ? t(orderInvalid ? 'invalidOrder' : 'invalidMaxQuestions') : undefined,
               disabled: controlsDisabled, onChange: next => { stage('maxQuestions', next) },
             })
           )

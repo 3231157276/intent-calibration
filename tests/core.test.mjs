@@ -49,6 +49,11 @@ test('normalizeSettings: defaults and clamping', () => {
   assert.equal(normalizeSettings({}).compactMode, true)
   assert.equal(normalizeSettings({}).chatMode, false)
   assert.equal(normalizeSettings({ chatMode: true }).chatMode, true)
+  assert.equal(normalizeSettings({}).maxQuestions, 0)
+  assert.equal(DEFAULTS.maxQuestions, 0)
+  assert.equal(normalizeSettings({ maxQuestions: 12 }).maxQuestions, 12)
+  assert.equal(normalizeSettings({ minQuestions: 4, maxQuestions: 0 }).minQuestions, 4)
+  assert.equal(normalizeSettings({ minQuestions: 4, maxQuestions: 12 }).minQuestions, 4)
 })
 
 test('resolveLanguage: setting overrides detection', () => {
@@ -119,6 +124,8 @@ test('parseInterpreterOutput: valid, fenced, trimmed, clear', () => {
 
   const trimmed = parseInterpreterOutput(JSON.stringify(sampleInterp({ clarifications: 5 })), { maxQuestions: 3 })
   assert.equal(trimmed.questions.length, 2)
+  const unlimited = parseInterpreterOutput(JSON.stringify(sampleInterp({ clarifications: 8 })))
+  assert.equal(unlimited.questions.length, 8)
 
   const clear = parseInterpreterOutput(JSON.stringify({ ...sampleInterp(), status: 'clear', questions: valid.questions }))
   assert.equal(clear.status, 'clear')
@@ -144,7 +151,11 @@ test('parseInterpreterOutput: rejects invalid shapes', () => {
   delete missingKind.messageKind
   assert.throws(() => parseInterpreterOutput(JSON.stringify(missingKind)), /messageKind must be/)
   assert.throws(() => parseInterpreterOutput(JSON.stringify({ ...sampleInterp(), summary: '' })), /summary/)
-  assert.throws(() => parseInterpreterOutput(JSON.stringify(sampleInterp({ clarifications: 1 }))), /needs between 2 and 4/)
+  assert.throws(() => parseInterpreterOutput(JSON.stringify(sampleInterp({ clarifications: 1 }))), /needs at least 2/)
+  assert.throws(
+    () => parseInterpreterOutput(JSON.stringify(sampleInterp({ clarifications: 1 })), { maxQuestions: 5 }),
+    /needs between 2 and 4/,
+  )
   const badOptions = sampleInterp({ clarifications: 2 })
   badOptions.questions[0].options = [{ label: '唯一选项' }]
   assert.throws(() => parseInterpreterOutput(JSON.stringify(badOptions)), /at least 2 items/)
@@ -364,6 +375,15 @@ test('interpreter prompt and input content include limits, style and tags', () =
 
   const one = buildInterpreterSystemPrompt({ ...base, minQuestions: 1, maxQuestions: 1 })
   assert.match(one, /adds the only question/)
+
+  const unlimited = buildInterpreterSystemPrompt({ ...base, maxQuestions: 0 })
+  assert.match(unlimited, /at least 2 items/)
+  assert.match(unlimited, /no fixed upper limit/)
+  assert.doesNotMatch(unlimited, /between 2 and 4 items/)
+  const unlimitedForced = buildInterpreterSystemPrompt({ ...base, maxQuestions: 0, forceAsk: true })
+  assert.match(unlimitedForced, /produce at least 2 clarification questions/)
+  const compactUnlimited = buildInterpreterSystemPrompt({ ...base, maxQuestions: 0, compact: true })
+  assert.match(compactUnlimited, /exactly 2 items/)
 
   const rewritten = buildInterpreterSystemPrompt({ ...base, style: 'rewrite' })
   assert.match(rewritten, /Write "rewrite" as a clear natural-language restatement/)

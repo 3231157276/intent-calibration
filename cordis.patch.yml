@@ -3,19 +3,20 @@
 # 提交后再让主模型回答；清晰时自动跳过提问。
 # 默认开启精简模式：卡片总题数取「最少题数」（默认 3 题），复述与选项也更短；
 # 关闭后按「最少–最多题数」的完整范围由解释器决定题数。
+# 最多题数默认无上限（maxQuestions: 0）；需要时可在设置里填一个正整数作为上限（不再限制为 5）。
 # 聊天模式默认关闭：开启后，解释器判定为普通聊天（不涉及生成/修改文件或项目）时
 # 整张卡片都不弹、也不追加校准记录；文件/项目类请求仍照常校准。
 # 所有设置可以在：插件 → 已安装插件 → 查看 意图校准 → 包含的组件 → 配置 中修改。
 - insert:
     - id: intent-calibration
-      name: '@local/intent-calibration'
+      name: 'intent-calibration'
       config:
         enabled: true
         autoSkipWhenClear: true
         compactMode: true
         chatMode: false
         minQuestions: 3
-        maxQuestions: 5
+        maxQuestions: 0
         summaryStyle: structured-with-misreadings
         showUnderstandingWhenClear: true
         language: auto

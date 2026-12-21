@@ -1,6 +1,6 @@
 {
-  "name": "@local/intent-calibration",
-  "version": "0.3.0",
+  "name": "intent-calibration",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "description": "Restates what you mean before every turn, flags possible misreadings, and asks option-based questions to confirm ambiguous requests before the model answers.",

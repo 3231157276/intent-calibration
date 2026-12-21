@@ -130,17 +130,33 @@ test('compact mode takes the lower bound inside custom min–max bounds', async 
   assert.equal(one.calls.ask[0].questions[0].id, 'confirm')
 })
 
-test('compactMode=false lets the interpreter use the full min–max question range', async () => {
+test('compactMode=false with a finite maxQuestions uses the full min–max question range', async () => {
   const harness = makeHarness({
     replies: [sampleInterp({ clarifications: 3 })],
     ask: async (request) => acceptingAnswer(request.questions),
-    config: { compactMode: false },
+    config: { compactMode: false, maxQuestions: 5 },
   })
   const result = await harness.invoke({ decision: enterDecision('帮我做一个插件') })
   assert.match(harness.calls.llm[0].system, /between 2 and 4 items/)
   assert.doesNotMatch(harness.calls.llm[0].system, /COMPACT MODE is ON/)
   assert.equal(harness.calls.ask[0].questions.length, 4)
   assert.equal(result.messages.at(-1).source.kind, SOURCE_KIND)
+})
+
+test('maxQuestions is unlimited by default: with compact mode off the card can exceed five items', async () => {
+  const harness = makeHarness({
+    replies: [sampleInterp({ clarifications: 8 })],
+    ask: async (request) => acceptingAnswer(request.questions),
+    config: { compactMode: false },
+  })
+  const result = await harness.invoke({ decision: enterDecision('帮我做一个插件') })
+  const system = harness.calls.llm[0].system
+  assert.match(system, /at least 2 items/)
+  assert.match(system, /no fixed upper limit/)
+  assert.doesNotMatch(system, /between 2 and 4 items/)
+  assert.equal(harness.calls.ask[0].questions.length, 9)
+  assert.equal(result.messages.at(-1).source.kind, SOURCE_KIND)
+  assert.match(result.messages.at(-1).content[0].text, /澄清 8：第 8 个问题是什么？/)
 })
 
 test('chat mode is off by default: an ambiguous chat message still gets a card', async () => {
